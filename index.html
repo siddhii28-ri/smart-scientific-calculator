@@ -1,0 +1,611 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #171517;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 420px;
+            background: #211c21;
+            border: 1px solid #382a32;
+            border-radius: 28px;
+            padding: 25px;
+            box-shadow: 0 20px 55px rgba(0,0,0,0.4);
+        }
+
+        .title {
+            font-family: 'Playfair Display', serif;
+            font-size: 29px;
+            font-weight: 600;
+            text-align: center;
+            color: #e5b5c2;
+            margin-bottom: 25px;
+        }
+
+        .display {
+            background: #171517;
+            border: 1px solid #382a32;
+            border-radius: 17px;
+            min-height: 125px;
+            padding: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: 12px;
+            overflow: hidden;
+        }
+
+        .expression {
+            color: #c58a9d;
+            font-size: 15px;
+            text-align: right;
+            overflow-wrap: anywhere;
+            min-height: 22px;
+        }
+
+        .result {
+            color: #f3b7c8;
+            font-size: 34px;
+            font-weight: 500;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 11px;
+        }
+
+        button {
+            border: none;
+            outline: none;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: transform 0.12s, filter 0.12s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:active {
+            transform: scale(0.94);
+            filter: brightness(1.2);
+        }
+
+        .key {
+            min-height: 65px;
+            border-radius: 17px;
+            background: #302830;
+            color: #c58a9d;
+            font-size: 21px;
+            font-weight: 500;
+        }
+
+        .operator {
+            color: white;
+            background: #392c35;
+            font-size: 24px;
+        }
+
+        .utility {
+            background: #393438;
+            color: white;
+            font-size: 14px;
+        }
+
+        .history-button,
+        .equals {
+            background: #70283e;
+            color: #f5c5d0;
+        }
+
+        .equals {
+            font-size: 25px;
+        }
+
+        .sci-button {
+            font-size: 15px;
+            letter-spacing: 1px;
+            background: #492634;
+        }
+
+        /* Panels replace the normal keypad */
+
+        .keypad.hidden {
+            display: none;
+        }
+
+        .panels {
+            display: none;
+            min-height: 365px;
+        }
+
+        .panels.active {
+            display: block;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            color: #e5b5c2;
+            font-size: 16px;
+        }
+
+        .close-button,
+        .clear-history {
+            background: transparent;
+            color: #c58a9d;
+            font-size: 12px;
+            padding: 7px;
+        }
+
+        .scientific-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 9px;
+        }
+
+        .scientific-key {
+            min-height: 55px;
+            border-radius: 13px;
+            background: #39232d;
+            color: #d9a0b1;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .history-list {
+            max-height: 285px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #302830;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 9px;
+            cursor: pointer;
+        }
+
+        .history-expression {
+            color: #c58a9d;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .history-result {
+            color: #f3b7c8;
+            font-size: 17px;
+            margin-top: 4px;
+        }
+
+        .empty-history {
+            color: #a995a0;
+            font-size: 13px;
+            text-align: center;
+            padding: 30px 5px;
+        }
+
+        .message {
+            color: #e5a6b5;
+            font-size: 12px;
+            text-align: center;
+            min-height: 18px;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 380px) {
+            .calculator {
+                padding: 17px;
+            }
+
+            .key {
+                min-height: 57px;
+                font-size: 18px;
+            }
+
+            .scientific-key {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="calculator">
+
+    <h1 class="title">Calculator</h1>
+
+    <section class="display">
+        <div class="expression" id="expression"></div>
+        <div class="result" id="result">0</div>
+    </section>
+
+    <!-- NORMAL KEYPAD -->
+
+    <section class="keypad" id="keypad">
+
+        <button class="key history-button" data-action="history">HIST</button>
+        <button class="key utility" data-action="clear">AC</button>
+        <button class="key utility" data-action="delete">DEL</button>
+        <button class="key operator" data-value="/">÷</button>
+
+        <button class="key" data-value="7">7</button>
+        <button class="key" data-value="8">8</button>
+        <button class="key" data-value="9">9</button>
+        <button class="key operator" data-value="*">×</button>
+
+        <button class="key" data-value="4">4</button>
+        <button class="key" data-value="5">5</button>
+        <button class="key" data-value="6">6</button>
+        <button class="key operator" data-value="-">−</button>
+
+        <button class="key" data-value="1">1</button>
+        <button class="key" data-value="2">2</button>
+        <button class="key" data-value="3">3</button>
+        <button class="key operator" data-value="+">+</button>
+
+        <button class="key sci-button" data-action="scientific">SCI</button>
+        <button class="key" data-value="0">0</button>
+        <button class="key" data-value=".">.</button>
+        <button class="key equals" data-action="calculate">=</button>
+
+    </section>
+
+    <!-- SCIENTIFIC PANEL -->
+
+    <section class="panels" id="scientificPanel">
+
+        <div class="panel-heading">
+            <span>Scientific Functions</span>
+            <button class="close-button" data-action="close">CLOSE</button>
+        </div>
+
+        <div class="scientific-grid">
+
+            <button class="scientific-key" data-value="sqrt(">√x</button>
+            <button class="scientific-key" data-value="cbrt(">∛x</button>
+            <button class="scientific-key" data-value="**2">x²</button>
+            <button class="scientific-key" data-value="**3">x³</button>
+
+            <button class="scientific-key" data-value="**(">xʸ</button>
+            <button class="scientific-key" data-value="factorial(">!</button>
+            <button class="scientific-key" data-value="percent(">%</button>
+            <button class="scientific-key" data-value="abs(">abs</button>
+
+            <button class="scientific-key" data-value="log(">log</button>
+            <button class="scientific-key" data-value="ln(">ln</button>
+            <button class="scientific-key" data-value="sin(">sin</button>
+            <button class="scientific-key" data-value="cos(">cos</button>
+
+            <button class="scientific-key" data-value="tan(">tan</button>
+            <button class="scientific-key" data-value="asin(">sin⁻¹</button>
+            <button class="scientific-key" data-value="acos(">cos⁻¹</button>
+            <button class="scientific-key" data-value="atan(">tan⁻¹</button>
+
+            <button class="scientific-key" data-value="pi">π</button>
+            <button class="scientific-key" data-value="e">e</button>
+            <button class="scientific-key" data-value="(">(</button>
+            <button class="scientific-key" data-value=")">)</button>
+
+        </div>
+    </section>
+
+    <!-- HISTORY PANEL -->
+
+    <section class="panels" id="historyPanel">
+
+        <div class="panel-heading">
+            <span>Calculation History</span>
+            <button class="close-button" data-action="close">CLOSE</button>
+        </div>
+
+        <div class="history-list" id="historyList">
+            <div class="empty-history">No calculations yet.</div>
+        </div>
+
+        <button class="clear-history" data-action="clear-history">
+            Clear History
+        </button>
+
+    </section>
+
+    <div class="message" id="message"></div>
+
+</main>
+
+<script>
+
+    const expressionDisplay = document.getElementById("expression");
+    const resultDisplay = document.getElementById("result");
+    const keypad = document.getElementById("keypad");
+
+    const scientificPanel = document.getElementById("scientificPanel");
+    const historyPanel = document.getElementById("historyPanel");
+    const historyList = document.getElementById("historyList");
+    const message = document.getElementById("message");
+
+    let expression = "";
+    let justCalculated = false;
+
+    let history = JSON.parse(
+        localStorage.getItem("calculatorHistory") || "[]"
+    );
+
+    function showExpression() {
+        expressionDisplay.textContent = expression
+            .replaceAll("*", "×")
+            .replaceAll("/", "÷")
+            .replaceAll("-", "−");
+    }
+
+    function addValue(value) {
+
+        if (justCalculated && /[0-9.(a-z]/i.test(value)) {
+            expression = "";
+        }
+
+        justCalculated = false;
+        message.textContent = "";
+
+        expression += value;
+        showExpression();
+    }
+
+    function clearCalculator() {
+        expression = "";
+        resultDisplay.textContent = "0";
+        expressionDisplay.textContent = "";
+        message.textContent = "";
+        justCalculated = false;
+    }
+
+    function deleteLast() {
+        expression = expression.slice(0, -1);
+        showExpression();
+    }
+
+    function closePanels() {
+
+        scientificPanel.classList.remove("active");
+        historyPanel.classList.remove("active");
+
+        keypad.classList.remove("hidden");
+    }
+
+    function togglePanel(panel) {
+
+        const wasOpen = panel.classList.contains("active");
+
+        closePanels();
+
+        if (!wasOpen) {
+            panel.classList.add("active");
+            keypad.classList.add("hidden");
+        }
+    }
+
+    function saveHistory(originalExpression, result) {
+
+        history.unshift({
+            expression: originalExpression,
+            result: String(result)
+        });
+
+        history = history.slice(0, 50);
+
+        localStorage.setItem(
+            "calculatorHistory",
+            JSON.stringify(history)
+        );
+
+        renderHistory();
+    }
+
+    function renderHistory() {
+
+        historyList.innerHTML = "";
+
+        if (history.length === 0) {
+            historyList.innerHTML =
+                '<div class="empty-history">No calculations yet.</div>';
+            return;
+        }
+
+        history.forEach((item) => {
+
+            const entry = document.createElement("div");
+            entry.className = "history-item";
+
+            const oldExpression = document.createElement("div");
+            oldExpression.className = "history-expression";
+            oldExpression.textContent = item.expression;
+
+            const oldResult = document.createElement("div");
+            oldResult.className = "history-result";
+            oldResult.textContent = "= " + item.result;
+
+            entry.append(oldExpression, oldResult);
+
+            entry.addEventListener("click", () => {
+
+                expression = item.expression;
+                resultDisplay.textContent = item.result;
+
+                showExpression();
+
+                justCalculated = true;
+                closePanels();
+            });
+
+            historyList.appendChild(entry);
+        });
+    }
+
+    async function calculate() {
+
+        if (!expression.trim()) return;
+
+        const originalExpression = expression;
+
+        try {
+
+            message.textContent = "Calculating...";
+
+            const response = await fetch("/calculate", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    expression: originalExpression
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Calculation failed.");
+            }
+
+            if (data.result === undefined) {
+                throw new Error("The server did not return a result.");
+            }
+
+            resultDisplay.textContent = data.result;
+
+            expressionDisplay.textContent = originalExpression
+                .replaceAll("*", "×")
+                .replaceAll("/", "÷")
+                .replaceAll("-", "−");
+
+            saveHistory(originalExpression, data.result);
+
+            justCalculated = true;
+            message.textContent = "";
+
+        } catch (error) {
+
+            message.textContent =
+                error.message.includes("Failed to fetch")
+                ? "Start the Flask connection to calculate."
+                : error.message;
+        }
+    }
+
+    document.querySelector(".calculator").addEventListener(
+        "click",
+        (event) => {
+
+            const button = event.target.closest("button");
+
+            if (!button) return;
+
+            if (button.dataset.value !== undefined) {
+                addValue(button.dataset.value);
+                return;
+            }
+
+            const action = button.dataset.action;
+
+            switch (action) {
+
+                case "clear":
+                    clearCalculator();
+                    break;
+
+                case "delete":
+                    deleteLast();
+                    break;
+
+                case "calculate":
+                    calculate();
+                    break;
+
+                case "scientific":
+                    togglePanel(scientificPanel);
+                    break;
+
+                case "history":
+                    renderHistory();
+                    togglePanel(historyPanel);
+                    break;
+
+                case "close":
+                    closePanels();
+                    break;
+
+                case "clear-history":
+                    history = [];
+
+                    localStorage.removeItem("calculatorHistory");
+
+                    renderHistory();
+                    break;
+            }
+        }
+    );
+
+    // Keyboard support
+
+    document.addEventListener("keydown", (event) => {
+
+        if (event.target.tagName === "INPUT") return;
+
+        if (/^[0-9.]$/.test(event.key)) {
+            addValue(event.key);
+        }
+
+        else if (["+", "-", "*", "/", "(", ")"].includes(event.key)) {
+            addValue(event.key);
+        }
+
+        else if (event.key === "Enter" || event.key === "=") {
+            event.preventDefault();
+            calculate();
+        }
+
+        else if (event.key === "Backspace") {
+            deleteLast();
+        }
+
+        else if (event.key === "Escape") {
+            clearCalculator();
+            closePanels();
+        }
+    });
+
+    renderHistory();
+
+</script>
+
+</body>
+</html>
